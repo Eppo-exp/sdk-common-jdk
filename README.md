@@ -208,7 +208,7 @@ keeps its separate workflow. The server SDK has its own downstream version and r
 ## Using Snapshots
 
 If you would like to live on the bleeding edge, you can try running against a snapshot build. Keep in mind that snapshots
-represent the most recent changes on master and may contain bugs.
+represent the most recent changes on `main` or on a `snapshot/*` branch, and may contain bugs.
 
 ### build.gradle:
 
