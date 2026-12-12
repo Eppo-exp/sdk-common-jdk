@@ -16,3 +16,6 @@ updates:
       # OkHttp 5 is a major change to a runtime dependency of sdk-common-jvm.
       - dependency-name: "com.squareup.okhttp3:okhttp"
         update-types: ["version-update:semver-major"]
+      # tika-core 4 is Java 17 bytecode. The publish workflows run JReleaser on JDK 11.
+      - dependency-name: "org.apache.tika:tika-core"
+        update-types: ["version-update:semver-major"]
