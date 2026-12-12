@@ -5,7 +5,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import ANY, patch
 
 spec = importlib.util.spec_from_file_location('release', Path(__file__).parents[1] / 'release.py')
 r = importlib.util.module_from_spec(spec)
@@ -213,7 +213,8 @@ class FeedbackRegressionTests(unittest.TestCase):
             with self.assertRaises(subprocess.CalledProcessError):
                 r.publish(plan)
             upload.assert_not_called()
-            gradle.assert_called_once_with(['./gradlew', 'jreleaserDeploy', '--dryrun'], check=True)
+            gradle.assert_called_once_with(['./gradlew', 'jreleaserDeploy', '--dryrun'], check=True,
+                                           env=ANY)
 
     def test_diagnostics_filter_real_git_changes(self):
         previous = Path.cwd()
