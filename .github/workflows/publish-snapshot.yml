@@ -27,6 +27,15 @@ jobs:
         with:
           fetch-depth: 0
 
+      # JReleaser runs on JDK 11: its tika-core 3.x needs Java 11. Not on 17+, where Spotless 8
+      # brings JGit 7, which breaks JReleaser 1.27.0. JDK 8, set up next, builds and tests.
+      - name: Set up JDK 11
+        id: jdk11
+        uses: actions/setup-java@v5
+        with:
+          java-version: '11'
+          distribution: 'temurin'
+
       - name: Set up JDK 8
         uses: actions/setup-java@v5
         with:
@@ -37,6 +46,8 @@ jobs:
         run: make test-data
 
       - name: Verify JReleaser
+        env:
+          JAVA_HOME: ${{ steps.jdk11.outputs.path }}
         run: ./gradlew jreleaserConfig
 
       - name: Test
@@ -46,4 +57,6 @@ jobs:
         run: ./gradlew clean publish -Psnapshot
 
       - name: Deploy to Maven Central
+        env:
+          JAVA_HOME: ${{ steps.jdk11.outputs.path }}
         run: ./gradlew jreleaserDeploy
