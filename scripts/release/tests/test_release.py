@@ -4,7 +4,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import ANY, patch
 import urllib.error
 
 spec = importlib.util.spec_from_file_location('release', Path(__file__).parents[1] / 'release.py')
@@ -117,7 +117,31 @@ class ReleaseTests(unittest.TestCase):
                 patch.object(r.subprocess, 'run') as deploy:
             with self.assertRaisesRegex(ValueError, 'cannot persist'):
                 r.publish(plan)
-            deploy.assert_called_once_with(['./gradlew', 'jreleaserDeploy', '--dryrun'], check=True)
+            deploy.assert_called_once_with(['./gradlew', 'jreleaserDeploy', '--dryrun'], check=True,
+                                           env=ANY)
+
+    def test_deploy_java_home_applies_to_jreleaser_only(self):
+        plan = {'tag': 'v4.0.0', 'artifacts': {
+            r.FRAMEWORK: {'action': 'publish', 'record': None, 'version': '0.1.0'},
+            r.COMMON: {'action': 'reuse', 'record': record(r.COMMON), 'version': '4.0.0'}}}
+        for java_home in ('/jdk11', None):
+            with self.subTest(java_home=java_home), patch.dict(r.os.environ, {'JAVA_HOME': '/jdk8'}), \
+                    patch.object(r, 'stage_record', return_value=record()), \
+                    patch.object(r, 'upload_record'), patch.object(r, 'wait_for_record'), \
+                    patch.object(r, 'verify_consumer'), patch.object(r.shutil, 'rmtree'), \
+                    patch.object(r.subprocess, 'run') as gradle:
+                r.os.environ.pop('DEPLOY_JAVA_HOME', None)
+                if java_home:
+                    r.os.environ['DEPLOY_JAVA_HOME'] = java_home
+                r.publish(plan)
+                self.assertEqual([c.args[0] for c in gradle.call_args_list],
+                                 [['./gradlew', 'jreleaserDeploy', '--dryrun'], ['./gradlew', 'jreleaserDeploy']])
+                envs = [c.kwargs['env'] for c in gradle.call_args_list]
+                if java_home:
+                    self.assertEqual([env['JAVA_HOME'] for env in envs], [java_home, java_home])
+                else:
+                    self.assertEqual(envs, [None, None])
+                self.assertEqual(r.os.environ['JAVA_HOME'], '/jdk8')
 
     def test_plan_rejects_wrong_tag_and_detached_version(self):
         with patch.object(r, 'run', return_value=''), \

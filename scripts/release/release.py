@@ -244,6 +244,14 @@ def stage_record(artifact, item, plan):
     return record
 
 
+def jreleaser_deploy(*args):
+    # DEPLOY_JAVA_HOME selects the JDK for JReleaser only. Staging stays on the JDK that ran the
+    # tests, so Gradle stages the tested classes.
+    java_home = os.environ.get('DEPLOY_JAVA_HOME')
+    env = dict(os.environ, JAVA_HOME=java_home) if java_home else None
+    subprocess.run(['./gradlew', 'jreleaserDeploy', *args], check=True, env=env)
+
+
 def publish(plan):
     # No package upload before all tests have passed in the calling workflow.
     for artifact in (FRAMEWORK, COMMON):
@@ -253,13 +261,13 @@ def publish(plan):
             record = stage_record(artifact, item, plan)
             # Catch signing, POM and configuration failures before recording an upload attempt.
             shutil.rmtree(Path('build/jreleaser'), ignore_errors=True)
-            subprocess.run(['./gradlew', 'jreleaserDeploy', '--dryrun'], check=True)
+            jreleaser_deploy('--dryrun')
             # Persist intent and exact checksums BEFORE contacting Central. If the runner
             # disappears, a rerun must reconcile this attempt instead of uploading twice.
             upload_record(plan['tag'], record)
             # Do not let JReleaser reuse framework outputs during the common deployment.
             shutil.rmtree(Path('build/jreleaser'), ignore_errors=True)
-            subprocess.run(['./gradlew', 'jreleaserDeploy'], check=True)
+            jreleaser_deploy()
         wait_for_record(record)
         # The intent/checksum record is immutable. Never replace it after deploy:
         # retries establish completion by checking Central against this record.

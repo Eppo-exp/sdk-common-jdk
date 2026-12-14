@@ -89,6 +89,11 @@ Publishing a stable GitHub release starts `publish-release.yml`. Every new relea
 The GitHub tag is the common version (`v4.0.6`); framework is independently versioned
 (`0.1.5`). Maintainers choose both versions in Gradle; automation does not infer semver.
 
+The workflow tests and stages the packages on JDK 8. Only JReleaser runs on JDK 11, because its
+tika-core 3.x needs Java 11 or later. The workflow sets `DEPLOY_JAVA_HOME` to JDK 11, and
+`release.py` runs `jreleaserDeploy` with that `JAVA_HOME`. Do not run JReleaser tasks on JDK 17 or
+later. There, the build uses Spotless 8, whose JGit 7 breaks JReleaser 1.27.0.
+
 | GitHub tag | Common | Framework | Packages published |
 |---|---|---|---|
 | `v4.0.0` | `4.0.0` | `0.1.0` | Both, for the first release |
@@ -203,7 +208,7 @@ keeps its separate workflow. The server SDK has its own downstream version and r
 ## Using Snapshots
 
 If you would like to live on the bleeding edge, you can try running against a snapshot build. Keep in mind that snapshots
-represent the most recent changes on master and may contain bugs.
+represent the most recent changes on `main` or on a `snapshot/*` branch, and may contain bugs.
 
 ### build.gradle:
 
@@ -237,8 +242,8 @@ To publish a snapshot from a branch that hasn't been merged to `main` yet (e.g.,
    ```
 
 2. This triggers the snapshot publish workflow, which will:
-   - Run tests
-   - Build and sign artifacts
+   - Run tests and build artifacts on JDK 8
+   - Sign artifacts with JReleaser on JDK 11
    - Deploy to Maven Central Snapshots
 
 3. Monitor the workflow at: [Actions > Publish SDK Snapshot](https://github.com/Eppo-exp/sdk-common-jdk/actions/workflows/publish-snapshot.yml)
