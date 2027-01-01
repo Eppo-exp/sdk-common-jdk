@@ -11,12 +11,11 @@ buildscript {
     } else {
       classpath "com.diffplug.spotless:spotless-plugin-gradle:6.13.0"
     }
-    // jreleaser 1.27.0 pulls older versions with known advisories. Remove once it pulls these.
+    // jreleaser 1.28.0 pulls older versions with known advisories. Remove once it pulls these.
     constraints {
-      classpath "com.fasterxml.jackson.core:jackson-databind:2.22.4"
       classpath "org.codehaus.plexus:plexus-utils:3.7.0"
       // Java 11 bytecode, so run JReleaser tasks on JDK 11. JDK 17+ selects Spotless 8, whose
-      // JGit 7 breaks JReleaser 1.27.0 (NoClassDefFoundError: GpgObjectSigner).
+      // JGit 7 breaks JReleaser 1.28.0 (NoClassDefFoundError: GpgObjectSigner).
       classpath "org.apache.tika:tika-core:3.4.0"
     }
   }
@@ -25,13 +24,20 @@ buildscript {
 plugins {
   id 'java-library'
   id 'maven-publish'
-  id 'org.jreleaser' version '1.27.0' // PR CI does not run jreleaser tasks. Check the publish workflows after an upgrade.
+  id 'org.jreleaser' version '1.28.0' // PR CI does not run jreleaser tasks. Check the publish workflows after an upgrade.
 }
 
 apply plugin: "com.diffplug.spotless"
 
+// google-java-format pulls an older guava with known advisories.
+allprojects {
+  configurations.matching { it.name.startsWith('spotless') }.configureEach { formatter ->
+    project.dependencies.constraints.add(formatter.name, 'com.google.guava:guava:33.8.0-jre')
+  }
+}
+
 group = 'cloud.eppo'
-version = '0.1.6-SNAPSHOT'
+version = '0.1.6'
 ext.isReleaseVersion = !version.endsWith("SNAPSHOT")
 
 // Set base archives name to match published artifactId so Gradle can resolve project(':') references
@@ -70,7 +76,7 @@ dependencies {
   }
   testImplementation 'net.bytebuddy:byte-buddy:1.18.17' // Use the latest available version
   testImplementation 'org.mockito:mockito-inline:4.11.0'
-  testImplementation 'com.fasterxml.jackson.core:jackson-databind:2.21.9'
+  testImplementation 'com.fasterxml.jackson.core:jackson-databind:2.21.10'
   testImplementation "com.squareup.okhttp3:okhttp:4.12.1"
 
   // Use common http/parser implementations in tests.

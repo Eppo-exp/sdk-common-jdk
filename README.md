@@ -86,13 +86,13 @@ configuration operations that depend on the current save.
 
 Publishing a stable GitHub release starts `publish-release.yml`. Every new release publishes a new version of
 `sdk-common-jvm` and publishes `eppo-sdk-framework` first when its selected version is new.
-The GitHub tag is the common version (`v4.0.6`); framework is independently versioned
-(`0.1.5`). Maintainers choose both versions in Gradle; automation does not infer semver.
+The GitHub tag is the common version (`v4.0.7`); framework is independently versioned
+(`0.1.6`). Maintainers choose both versions in Gradle; automation does not infer semver.
 
 The workflow tests and stages the packages on JDK 8. Only JReleaser runs on JDK 11, because its
 tika-core 3.x needs Java 11 or later. The workflow sets `DEPLOY_JAVA_HOME` to JDK 11, and
 `release.py` runs `jreleaserDeploy` with that `JAVA_HOME`. Do not run JReleaser tasks on JDK 17 or
-later. There, the build uses Spotless 8, whose JGit 7 breaks JReleaser 1.27.0.
+later. There, the build uses Spotless 8, whose JGit 7 breaks JReleaser 1.28.0.
 
 | GitHub tag | Common | Framework | Packages published |
 |---|---|---|---|
@@ -103,6 +103,7 @@ later. There, the build uses Spotless 8, whose JGit 7 breaks JReleaser 1.27.0.
 | `v4.0.4` | `4.0.4` | `0.1.4` | Both, for a framework patch |
 | `v4.0.5` | `4.0.5` | `0.1.5` | Both, for a framework patch |
 | `v4.0.6` | `4.0.6` | `0.1.5` | Common only, for a common patch |
+| `v4.0.7` | `4.0.7` | `0.1.6` | Both, for a framework patch |
 | `v4.1.0` | `4.1.0` | `0.2.0` | Both (example) |
 
 ### Prepare and publish

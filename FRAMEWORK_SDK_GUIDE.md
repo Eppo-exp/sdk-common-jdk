@@ -86,7 +86,7 @@ for reproducible builds.
     <dependency>
         <groupId>cloud.eppo</groupId>
         <artifactId>eppo-sdk-framework</artifactId>
-        <version>0.1.5</version>
+        <version>0.1.6</version>
     </dependency>
 
     <!-- Add your JSON library -->
