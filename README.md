@@ -92,7 +92,7 @@ The GitHub tag is the common version (`v4.0.6`); framework is independently vers
 The workflow tests and stages the packages on JDK 8. Only JReleaser runs on JDK 11, because its
 tika-core 3.x needs Java 11 or later. The workflow sets `DEPLOY_JAVA_HOME` to JDK 11, and
 `release.py` runs `jreleaserDeploy` with that `JAVA_HOME`. Do not run JReleaser tasks on JDK 17 or
-later. There, the build uses Spotless 8, whose JGit 7 breaks JReleaser 1.27.0.
+later. There, the build uses Spotless 8, whose JGit 7 breaks JReleaser 1.28.0.
 
 | GitHub tag | Common | Framework | Packages published |
 |---|---|---|---|
