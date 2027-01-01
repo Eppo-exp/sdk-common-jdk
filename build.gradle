@@ -29,6 +29,13 @@ plugins {
 
 apply plugin: "com.diffplug.spotless"
 
+// google-java-format pulls an older guava with known advisories.
+allprojects {
+  configurations.matching { it.name.startsWith('spotless') }.configureEach { formatter ->
+    project.dependencies.constraints.add(formatter.name, 'com.google.guava:guava:33.8.0-jre')
+  }
+}
+
 group = 'cloud.eppo'
 version = '0.1.6-SNAPSHOT'
 ext.isReleaseVersion = !version.endsWith("SNAPSHOT")
